@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MeetingMinutes AI - Video Processing Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+</head>
+<body>
+    <header class="header">
+        <div class="container">
+            <div class="header__content">
+                <div class="logo">
+                    <span class="logo__icon">🎥</span>
+                    <span class="logo__text">MeetingMinutes AI</span>
+                </div>
+                <nav class="nav">
+                    <button class="nav__item" data-view="dashboard">Dashboard</button>
+                    <button class="nav__item" data-view="upload">Upload</button>
+                    <button class="nav__item" data-view="settings">Settings</button>
+                    <button class="nav__item" data-view="about">About</button>
+                </nav>
+                <button class="theme-toggle" id="themeToggle">
+                    <span class="material-icons">light_mode</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Dashboard View -->
+        <section id="dashboard" class="view view--active">
+            <div class="hero">
+                <div class="container">
+                    <div class="hero__content">
+                        <h1 class="hero__title">Transform Video Meetings into Actionable Minutes</h1>
+                        <p class="hero__subtitle">AI-powered transcription and intelligent meeting minutes generation using advanced LLM models</p>
+                        <div class="hero__actions">
+                            <button class="btn btn--primary btn--lg" id="uploadVideoBtn">
+                                <span class="material-icons">upload</span>
+                                Upload Video
+                            </button>
+                            <button class="btn btn--outline btn--lg" data-view="about">
+                                <span class="material-icons">info</span>
+                                Learn More
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="container">
+                <div class="features">
+                    <h2 class="features__title">Key Features</h2>
+                    <div class="features__grid">
+                        <div class="feature-card">
+                            <div class="feature-card__icon" style="background: var(--color-bg-1)">
+                                <span class="material-icons">record_voice_over</span>
+                            </div>
+                            <h3 class="feature-card__title">AI Transcription</h3>
+                            <p class="feature-card__description">Advanced speech-to-text with 94% accuracy using OpenAI Whisper</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card__icon" style="background: var(--color-bg-2)">
+                                <span class="material-icons">auto_awesome</span>
+                            </div>
+                            <h3 class="feature-card__title">Automated Minutes</h3>
+                            <p class="feature-card__description">Intelligent meeting minutes generation with action items extraction</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card__icon" style="background: var(--color-bg-3)">
+                                <span class="material-icons">download</span>
+                            </div>
+                            <h3 class="feature-card__title">Multi-Format Export</h3>
+                            <p class="feature-card__description">Export to PDF, DOCX, and CSV formats for maximum compatibility</p>
+                        </div>
+                        <div class="feature-card">
+                            <div class="feature-card__icon" style="background: var(--color-bg-4)">
+                                <span class="material-icons">speed</span>
+                            </div>
+                            <h3 class="feature-card__title">Fast Processing</h3>
+                            <p class="feature-card__description">Process 1-hour videos in 5-15 minutes with 100+ concurrent users</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stats">
+                    <h2 class="stats__title">Platform Statistics</h2>
+                    <div class="stats__grid">
+                        <div class="stat-item">
+                            <div class="stat-item__value">94%</div>
+                            <div class="stat-item__label">Transcription Accuracy</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item__value">100+</div>
+                            <div class="stat-item__label">Languages Supported</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item__value">500MB</div>
+                            <div class="stat-item__label">Max File Size</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-item__value">50+</div>
+                            <div class="stat-item__label">Videos/Hour</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Upload View -->
+        <section id="upload" class="view">
+            <div class="container">
+                <div class="upload-section">
+                    <h2 class="upload-section__title">Upload Video File</h2>
+                    <p class="upload-section__subtitle">Drag and drop your video file or click to browse</p>
+                    
+                    <div class="upload-zone" id="uploadZone">
+                        <div class="upload-zone__content">
+                            <span class="material-icons upload-zone__icon">cloud_upload</span>
+                            <p class="upload-zone__text">Drop your video file here or click to browse</p>
+                            <p class="upload-zone__formats">Supported formats: MP4, AVI, MOV, WMV, MKV (Max 500MB)</p>
+                            <input type="file" id="fileInput" accept="video/*" class="upload-zone__input">
+                        </div>
+                        <div class="upload-progress hidden" id="uploadProgress">
+                            <div class="upload-progress__bar">
+                                <div class="upload-progress__fill" id="progressFill"></div>
+                            </div>
+                            <div class="upload-progress__text" id="progressText">0%</div>
+                        </div>
+                    </div>
+
+                    <div class="file-preview hidden" id="filePreview">
+                        <div class="file-preview__info">
+                            <h3 class="file-preview__title">File Information</h3>
+                            <div class="file-preview__details" id="fileDetails"></div>
+                        </div>
+                        <button class="btn btn--primary" id="startProcessingBtn">
+                            <span class="material-icons">play_arrow</span>
+                            Start Processing
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Processing View -->
+        <section id="processing" class="view">
+            <div class="container">
+                <div class="processing-section">
+                    <h2 class="processing-section__title">Processing Video</h2>
+                    <p class="processing-section__subtitle">Your video is being processed through our AI pipeline</p>
+                    
+                    <div class="processing-pipeline" id="processingPipeline">
+                        <!-- Pipeline steps will be generated by JavaScript -->
+                    </div>
+
+                    <div class="processing-controls">
+                        <button class="btn btn--outline" id="cancelProcessingBtn">
+                            <span class="material-icons">stop</span>
+                            Cancel Processing
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results View -->
+        <section id="results" class="view">
+            <div class="container">
+                <div class="results-section">
+                    <div class="results-header">
+                        <h2 class="results-header__title">Meeting Minutes Generated</h2>
+                        <div class="results-header__actions">
+                            <button class="btn btn--outline" id="viewTranscriptBtn">
+                                <span class="material-icons">transcript</span>
+                                View Transcript
+                            </button>
+                            <div class="export-dropdown">
+                                <button class="btn btn--primary" id="exportBtn">
+                                    <span class="material-icons">download</span>
+                                    Export
+                                </button>
+                                <div class="export-dropdown__menu hidden" id="exportMenu">
+                                    <button class="export-dropdown__item" data-format="pdf">
+                                        <span class="material-icons">picture_as_pdf</span>
+                                        Export as PDF
+                                    </button>
+                                    <button class="export-dropdown__item" data-format="docx">
+                                        <span class="material-icons">article</span>
+                                        Export as DOCX
+                                    </button>
+                                    <button class="export-dropdown__item" data-format="csv">
+                                        <span class="material-icons">table_chart</span>
+                                        Export as CSV
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="meeting-minutes" id="meetingMinutes">
+                        <!-- Meeting minutes content will be generated by JavaScript -->
+                    </div>
+
+                    <!-- Transcript Modal -->
+                    <div class="modal hidden" id="transcriptModal">
+                        <div class="modal__backdrop"></div>
+                        <div class="modal__content">
+                            <div class="modal__header">
+                                <h3 class="modal__title">Full Transcript</h3>
+                                <button class="modal__close" id="closeTranscriptModal">
+                                    <span class="material-icons">close</span>
+                                </button>
+                            </div>
+                            <div class="modal__body">
+                                <div class="transcript" id="transcriptContent">
+                                    <!-- Transcript content will be generated by JavaScript -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Settings View -->
+        <section id="settings" class="view">
+            <div class="container">
+                <div class="settings-section">
+                    <h2 class="settings-section__title">Configuration Settings</h2>
+                    
+                    <div class="settings-grid">
+                        <div class="card">
+                            <div class="card__body">
+                                <h3 class="card__title">LLM Model Selection</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Choose LLM Model</label>
+                                    <select class="form-control" id="llmModel">
+                                        <option value="phi-4-mini">Phi-4 Mini (Recommended)</option>
+                                        <option value="mistral-7b">Mistral-7B</option>
+                                        <option value="llama-3.2">Llama-3.2</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__body">
+                                <h3 class="card__title">Meeting Minutes Template</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Template Type</label>
+                                    <select class="form-control" id="templateType">
+                                        <option value="standard">Standard - Comprehensive minutes</option>
+                                        <option value="executive">Executive - High-level summary</option>
+                                        <option value="technical">Technical - Detailed implementation notes</option>
+                                        <option value="action-focused">Action-Focused - Emphasis on next steps</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__body">
+                                <h3 class="card__title">Export Preferences</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Default Export Format</label>
+                                    <select class="form-control" id="exportFormat">
+                                        <option value="pdf">PDF - Professional document</option>
+                                        <option value="docx">DOCX - Editable Word document</option>
+                                        <option value="csv">CSV - Structured data export</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="card">
+                            <div class="card__body">
+                                <h3 class="card__title">Processing Quality</h3>
+                                <div class="form-group">
+                                    <label class="form-label">Quality Level</label>
+                                    <select class="form-control" id="qualityLevel">
+                                        <option value="high">High - Best accuracy, slower processing</option>
+                                        <option value="medium" selected>Medium - Balanced performance</option>
+                                        <option value="fast">Fast - Quick processing, good accuracy</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="settings-actions">
+                        <button class="btn btn--primary" id="saveSettingsBtn">
+                            <span class="material-icons">save</span>
+                            Save Settings
+                        </button>
+                        <button class="btn btn--outline" id="resetSettingsBtn">
+                            <span class="material-icons">refresh</span>
+                            Reset to Defaults
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- About View -->
+        <section id="about" class="view">
+            <div class="container">
+                <div class="about-section">
+                    <h2 class="about-section__title">System Architecture</h2>
+                    
+                    <div class="architecture">
+                        <div class="architecture__diagram">
+                            <div class="architecture-layer">
+                                <h3 class="architecture-layer__title">Frontend Layer</h3>
+                                <div class="architecture-layer__items">
+                                    <div class="tech-item">React 18</div>
+                                    <div class="tech-item">Material-UI</div>
+                                    <div class="tech-item">Webpack 5</div>
+                                </div>
+                            </div>
+                            <div class="architecture-arrow">↓</div>
+                            <div class="architecture-layer">
+                                <h3 class="architecture-layer__title">API Gateway</h3>
+                                <div class="architecture-layer__items">
+                                    <div class="tech-item">Kong Gateway</div>
+                                    <div class="tech-item">NGINX</div>
+                                    <div class="tech-item">Load Balancer</div>
+                                </div>
+                            </div>
+                            <div class="architecture-arrow">↓</div>
+                            <div class="architecture-layer">
+                                <h3 class="architecture-layer__title">Microservices</h3>
+                                <div class="architecture-layer__grid">
+                                    <div class="service-item">
+                                        <h4>Video Processing</h4>
+                                        <p>FFmpeg + Node.js</p>
+                                    </div>
+                                    <div class="service-item">
+                                        <h4>AI Transcription</h4>
+                                        <p>OpenAI Whisper + Python</p>
+                                    </div>
+                                    <div class="service-item">
+                                        <h4>LLM Processing</h4>
+                                        <p>Ollama + Local Models</p>
+                                    </div>
+                                    <div class="service-item">
+                                        <h4>Document Export</h4>
+                                        <p>Python FastAPI</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="architecture-arrow">↓</div>
+                            <div class="architecture-layer">
+                                <h3 class="architecture-layer__title">Infrastructure</h3>
+                                <div class="architecture-layer__items">
+                                    <div class="tech-item">Kubernetes</div>
+                                    <div class="tech-item">Docker</div>
+                                    <div class="tech-item">PostgreSQL</div>
+                                    <div class="tech-item">Redis</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="tech-stack">
+                        <h3 class="tech-stack__title">Technology Stack</h3>
+                        <div class="tech-categories" id="techCategories">
+                            <!-- Tech categories will be generated by JavaScript -->
+                        </div>
+                    </div>
+
+                    <div class="performance-metrics">
+                        <h3 class="performance-metrics__title">Performance Metrics</h3>
+                        <div class="metrics-grid" id="metricsGrid">
+                            <!-- Metrics will be generated by JavaScript -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer__content">
+                <p>&copy; 2025 MeetingMinutes AI. All rights reserved.</p>
+                <p>Powered by advanced AI and machine learning technologies</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notifications -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

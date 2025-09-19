@@ -1,0 +1,244 @@
+
+# Video Processing and Meeting Minutes Generation Web Application
+## Technical Architecture Specification
+
+### Executive Summary
+This document outlines the technical architecture for a cloud-native web application that processes video materials, 
+transcribes audio content, and generates professional meeting minutes using open-source technologies and microservices architecture.
+
+### Core Technology Stack
+
+#### Frontend Layer
+- **React 18+** with Micro-Frontend Architecture
+- **Module Federation** for independent deployment
+- **Material-UI (MUI)** for consistent design system
+- **React Router** for navigation
+- **Webpack 5** for bundling
+
+#### API Gateway
+- **Kong API Gateway** for routing and load balancing
+- **NGINX** as reverse proxy
+- **Redis** for rate limiting and caching
+
+#### Microservices Backend
+- **Node.js 18+** with Express.js framework
+- **Python 3.11+** for AI/ML services
+- **Docker** containers for service isolation
+- **Kubernetes** for orchestration
+
+#### AI/ML Processing
+- **FFmpeg** for video processing and chunking
+- **OpenAI Whisper** for speech-to-text transcription
+- **Ollama** with local LLM models (Phi-4, Mistral-7B, Llama-3.2)
+
+#### Data Storage
+- **PostgreSQL 15+** for metadata and user data
+- **Redis 7+** for caching and message queues
+- **MinIO/AWS S3** for file storage
+
+#### Workflow Orchestration
+- **Apache Airflow** with Celery Executor
+- **Redis** as message broker
+- **Celery Workers** for distributed processing
+
+### Microservices Architecture
+
+#### 1. Video Processing Service
+- **Technology**: Node.js, FFmpeg, Docker
+- **Responsibilities**: 
+  - Video format validation and conversion
+  - Intelligent chunking based on keyframes
+  - Audio extraction and enhancement
+  - Quality optimization
+- **API Endpoints**:
+  - POST /api/v1/video/upload
+  - GET /api/v1/video/{id}/status
+  - POST /api/v1/video/{id}/process
+
+#### 2. Transcription Service
+- **Technology**: Python, Whisper, Docker
+- **Responsibilities**:
+  - Batch transcription of video chunks
+  - Speaker diarization
+  - Timestamp synchronization
+  - Language detection
+- **API Endpoints**:
+  - POST /api/v1/transcription/process
+  - GET /api/v1/transcription/{id}/result
+
+#### 3. LLM Governance Service
+- **Technology**: Python, Ollama, Docker
+- **Responsibilities**:
+  - Meeting minutes generation
+  - Summary creation
+  - Action items extraction
+  - Content filtering and governance
+- **Models Supported**:
+  - Phi-4 Mini (3.8B parameters) - Fast processing
+  - Mistral-7B - Balanced performance
+  - Llama-3.2 (3B) - High quality output
+
+#### 4. Export Service
+- **Technology**: Python, FastAPI, Docker
+- **Responsibilities**:
+  - PDF generation with professional formatting
+  - DOCX document creation
+  - CSV data export
+  - Template customization
+- **Libraries**:
+  - reportlab (PDF)
+  - python-docx (DOCX)
+  - pandas (CSV)
+
+#### 5. Orchestrator Service
+- **Technology**: Python, Airflow, Celery
+- **Responsibilities**:
+  - Workflow management
+  - Task scheduling and monitoring
+  - Error handling and retries
+  - Progress tracking
+
+### System Architecture Patterns
+
+#### 1. Event-Driven Architecture
+- **Message Queue**: Redis with Celery
+- **Event Types**: 
+  - video.uploaded
+  - chunk.processed
+  - transcription.completed
+  - minutes.generated
+
+#### 2. Circuit Breaker Pattern
+- **Implementation**: Custom middleware with fallback mechanisms
+- **Services Protected**: LLM service, transcription service
+- **Timeout Configuration**: 30s for LLM, 60s for transcription
+
+#### 3. Bulkhead Pattern
+- **Resource Isolation**: Separate worker pools for different task types
+- **Queue Separation**: High/medium/low priority queues
+
+### Data Flow Architecture
+
+#### Phase 1: Video Ingestion (0-2 minutes)
+1. User uploads video via React frontend
+2. API Gateway routes to Video Processing Service
+3. File validation and virus scanning
+4. Storage in MinIO with metadata in PostgreSQL
+
+#### Phase 2: Video Processing (2-8 minutes)
+1. FFmpeg extracts audio and converts formats
+2. Intelligent chunking based on scene detection
+3. Parallel processing of chunks
+4. Quality optimization and compression
+
+#### Phase 3: Transcription (8-20 minutes)
+1. Whisper processes audio chunks in parallel
+2. Speaker diarization and identification
+3. Timestamp alignment and synchronization
+4. Text cleaning and formatting
+
+#### Phase 4: LLM Processing (20-25 minutes)
+1. Combined transcription sent to Ollama
+2. Meeting minutes generation with structure
+3. Action items and decision extraction
+4. Summary and key points identification
+
+#### Phase 5: Export Generation (25-30 minutes)
+1. Template selection and customization
+2. Multi-format document generation
+3. Quality assurance and validation
+4. File packaging and delivery
+
+### Scalability and Performance
+
+#### Horizontal Scaling
+- **Kubernetes HPA**: Auto-scaling based on CPU/memory
+- **Load Balancing**: Kong with round-robin distribution
+- **Service Mesh**: Istio for advanced traffic management
+
+#### Performance Optimizations
+- **Caching Strategy**: Redis for frequently accessed data
+- **CDN Integration**: Static asset delivery
+- **Database Optimization**: Connection pooling and indexing
+
+#### Resource Requirements
+- **Video Processing**: 4 CPU cores, 8GB RAM per worker
+- **Transcription**: 2 CPU cores, 4GB RAM per worker
+- **LLM Service**: 8 CPU cores, 16GB RAM (GPU optional)
+
+### Security and Compliance
+
+#### Authentication & Authorization
+- **JWT Tokens** with refresh mechanism
+- **RBAC** (Role-Based Access Control)
+- **API Key Management** for service-to-service communication
+
+#### Data Protection
+- **Encryption at Rest**: AES-256 for stored files
+- **Encryption in Transit**: TLS 1.3 for all communications
+- **PII Handling**: Automatic detection and masking
+
+#### Compliance
+- **GDPR**: Data retention policies and right to deletion
+- **SOC2**: Audit logging and access controls
+- **HIPAA**: Optional compliance mode for healthcare
+
+### Deployment and DevOps
+
+#### Containerization
+- **Docker Images**: Multi-stage builds for optimization
+- **Base Images**: Alpine Linux for security and size
+- **Registry**: Harbor for image management
+
+#### Orchestration
+- **Kubernetes**: Production deployment platform
+- **Helm Charts**: Application packaging and deployment
+- **GitOps**: ArgoCD for continuous deployment
+
+#### Monitoring and Observability
+- **Metrics**: Prometheus with Grafana dashboards
+- **Logging**: ELK Stack (Elasticsearch, Logstash, Kibana)
+- **Tracing**: Jaeger for distributed tracing
+- **Health Checks**: Comprehensive service monitoring
+
+### Cost Optimization
+
+#### Infrastructure Costs
+- **Auto-scaling**: Scale to zero during low usage
+- **Spot Instances**: Use for batch processing workloads
+- **Resource Right-sizing**: Continuous optimization
+
+#### Processing Costs
+- **Intelligent Chunking**: Minimize transcription costs
+- **Model Selection**: Balance quality vs. processing time
+- **Batch Processing**: Optimize resource utilization
+
+### Development and Testing
+
+#### Development Environment
+- **Docker Compose**: Local development stack
+- **Skaffold**: Kubernetes development workflow
+- **Telepresence**: Remote debugging capabilities
+
+#### Testing Strategy
+- **Unit Tests**: Individual service testing
+- **Integration Tests**: Service interaction testing
+- **E2E Tests**: Full workflow validation
+- **Performance Tests**: Load and stress testing
+
+### Migration and Rollout Strategy
+
+#### Phase 1: MVP (Months 1-3)
+- Core video processing and transcription
+- Basic meeting minutes generation
+- Single format export (PDF)
+
+#### Phase 2: Enhancement (Months 4-6)
+- Multi-format export capabilities
+- Advanced LLM features
+- User interface improvements
+
+#### Phase 3: Scale (Months 7-12)
+- Advanced analytics and insights
+- Enterprise features and integrations
+- Global deployment and CDN
